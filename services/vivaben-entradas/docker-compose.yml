@@ -1,0 +1,11 @@
+services:
+  entradas-api:
+    build: .
+    container_name: vivaben_entradas_api
+    restart: unless-stopped
+    mem_limit: 256m
+    env_file: .env
+    ports:
+      - "3007:3007"
+    volumes:
+      - /mnt/c/Vivaben_Gestao:/gestao
