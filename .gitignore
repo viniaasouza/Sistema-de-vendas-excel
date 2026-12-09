@@ -3,8 +3,19 @@
 ~$*.xlsm
 *.tmp
 
-# Local Backups
+# Local Backups & Personal Working Copies
 *_backup*.xlsm
+sistema de vendas-BOOK-*.xlsm
 
 # Generated Reports Output
 Relatorios/*.pdf
+
+# Unrelated experiments & Google Drive links
+appsheet_project/
+*.gsheet
+
+# Secrets & Python cache
+.env
+**/.env
+__pycache__/
+*.pyc
