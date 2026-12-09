@@ -3,12 +3,31 @@ Option Explicit
 Option Compare Text
 
 ' =============================================================
-' MÓDULO DE SEGURANÇA, CONTROLE DE ACESSO E OPERADORES (FASE 8)
+' MÓDULO DE SEGURANÇA, CONTROLE DE ACESSO E OPERADORES (VIVABEN)
 ' =============================================================
 Public vUsuarioAtivo As String
 Public vNomeOperador As String
 Public vPerfilAtivo As String
 Public vIDUsuarioAtivo As Long
+
+Public Function EhAdmin() As Boolean
+    EhAdmin = (UCase(Trim(vPerfilAtivo)) = "ADMIN")
+End Function
+
+Public Function NomePerfilAmigavel() As String
+    Select Case UCase(Trim(vPerfilAtivo))
+        Case "ADMIN": NomePerfilAmigavel = "Admin"
+        Case "RECEPCAO": NomePerfilAmigavel = "Recepção"
+        Case "ESPECIALISTA": NomePerfilAmigavel = "Especialista"
+        Case "CURSO": NomePerfilAmigavel = "Curso"
+        Case Else
+            If Trim(vPerfilAtivo) = "" Then
+                NomePerfilAmigavel = "Recepção"
+            Else
+                NomePerfilAmigavel = vPerfilAtivo
+            End If
+    End Select
+End Function
 
 Public Function PlanUsuarios() As Worksheet
     On Error Resume Next
@@ -78,7 +97,7 @@ Public Function AutenticarUsuario(ByVal loginOuNome As String, ByVal pinSenha As
     For r = rInicio To ultLin
         Dim strNome As String, strUser As String, strPass As String, strPerfil As String, strAtivo As String
         Dim idU As Long
-        idU = Val(wsU.Cells(r, "A").Value)
+        idU = val(wsU.Cells(r, "A").Value)
         strNome = Trim(wsU.Cells(r, "B").Text)
         strUser = Trim(wsU.Cells(r, "C").Text)
         strPass = Trim(wsU.Cells(r, "D").Text)
@@ -104,18 +123,19 @@ Public Function AutenticarUsuario(ByVal loginOuNome As String, ByVal pinSenha As
         Call AplicarVisibilidadeAbasPorPerfil
         Call AtualizarBadgesFormsAbertos
         
-        If UCase(Trim(vPerfilAtivo)) = "RECEPCAO" Then
-            On Error Resume Next
+        On Error Resume Next
+        Call ModDashboard.AtualizarDashboard
+        If Not EhAdmin() Then
             ThisWorkbook.Sheets("INÍCIO").Activate
-            On Error GoTo 0
         End If
+        On Error GoTo 0
     Else
         AutenticarUsuario = False
     End If
 End Function
 
 Public Function VerificarAutorizacaoAdmin(ByVal operacaoDescricao As String, Optional ByVal senhaDireta As String = "") As Boolean
-    If UCase(Trim(vPerfilAtivo)) = "ADMIN" Then
+    If EhAdmin() Then
         VerificarAutorizacaoAdmin = True
         Exit Function
     End If
@@ -162,10 +182,10 @@ End Function
 Public Sub AtualizarBadgesFormsAbertos()
     On Error Resume Next
     Dim textoBadge As String
-    textoBadge = "?? Operador: " & vNomeOperador & " (" & IIf(vPerfilAtivo = "ADMIN", "Admin", "Recepção") & ")"
+    textoBadge = "Operador: " & vNomeOperador & " (" & NomePerfilAmigavel() & ")"
     
     FormVendas.LblOperadorBadge.Caption = textoBadge
-    If vPerfilAtivo = "ADMIN" Then
+    If EhAdmin() Then
         FormVendas.LblOperadorBadge.ForeColor = &H800000
     Else
         FormVendas.LblOperadorBadge.ForeColor = &H7A3B00
@@ -179,7 +199,7 @@ End Sub
 Public Sub ConfigurarPermissoesRelatorios()
     On Error Resume Next
     With FormRelatorios
-        If UCase(Trim(vPerfilAtivo)) = "RECEPCAO" Then
+        If Not EhAdmin() Then
             .TxtTotalVendido.Text = "R$ ***"
             .TxtTotalTaxas.Text = "R$ ***"
             .TxtTotalReceber.Text = "R$ ***"
@@ -223,21 +243,16 @@ Public Sub FecharEProtegerUsuarios()
     MsgBox "Planilha de Usuários blindada e ocultada com sucesso!", vbInformation, "Segurança Ativa"
 End Sub
 
-
-
-
 Public Sub AplicarVisibilidadeAbasPorPerfil()
     On Error Resume Next
     Dim isAdmin As Boolean
-    isAdmin = (UCase(Trim(vPerfilAtivo)) = "ADMIN")
+    isAdmin = EhAdmin()
     
-    ' INÍCIO permanece sempre visível como painel principal
     ThisWorkbook.Sheets("INÍCIO").Visible = -1 ' xlSheetVisible
     ThisWorkbook.Sheets("INÍCIO").Activate
     
-    ' Planilhas restritas exclusivamente para o Administrador
     Dim abasRestritas As Variant
-    abasRestritas = Array("VENDAS", "CONFIG", "CLIENTES", "INVENTARIO", "PRODUTOS_SERVICOS", "ITENS_VENDA", "R_Vendas", "DESPESAS", "APURACAO_RESULTADOS", "FLUXO_CAIXA")
+    abasRestritas = Array("VENDAS", "CONFIG", "CLIENTES", "INVENTARIO", "PRODUTOS_SERVICOS", "ITENS_VENDA", "PAGAMENTOS_VENDA", "R_Vendas", "DESPESAS", "APURACAO_RESULTADOS", "FLUXO_CAIXA", "NOTAS_A_EMITIR", "CONTRATO_MODELO", "CONTROLE_FICHAS", "ENTRADAS_ESTOQUE")
     
     Dim i As Long, nomeAba As String, ws As Worksheet
     For i = LBound(abasRestritas) To UBound(abasRestritas)
@@ -246,17 +261,14 @@ Public Sub AplicarVisibilidadeAbasPorPerfil()
         Set ws = ThisWorkbook.Sheets(nomeAba)
         If Not ws Is Nothing Then
             If isAdmin Then
-                ws.Visible = -1 ' xlSheetVisible (Admin pode visualizar)
+                ws.Visible = -1
             Else
-                ws.Visible = 2  ' xlSheetVeryHidden (Totalmente invisivel para Recepcao)
+                ws.Visible = 2
             End If
         End If
     Next i
     
-    ' USUARIOS sempre permanece VeryHidden por padrão para todos
     Call ProtegerAbaUsuarios
-    
-    ' Proteção de células do inventário
     Call ModProdutosServicos.AplicarProtecaoInventario
     On Error GoTo 0
 End Sub
@@ -277,6 +289,8 @@ Public Function SolicitarPINAdmin(ByVal operacaoDescricao As String) As String
     End If
     Unload FormPIN
 End Function
+
+
 
 
 

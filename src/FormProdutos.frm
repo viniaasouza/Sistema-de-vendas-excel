@@ -1,10 +1,10 @@
 VERSION 5.00
 Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} FormProdutos 
    Caption         =   "Cadastro de Produtos, Serviços & Inventário"
-   ClientHeight    =   8743.001
+   ClientHeight    =   8745.001
    ClientLeft      =   91
    ClientTop       =   406
-   ClientWidth     =   9338.001
+   ClientWidth     =   9345.001
    OleObjectBlob   =   "FormProdutos.frx":0000
    StartUpPosition =   1  'CenterOwner
 End
@@ -77,62 +77,6 @@ Private Sub ConfigurarLayoutPadrao()
     On Error GoTo 0
 End Sub
 
-Public Sub AplicarRestricoesPerfil()
-    Dim isRecepcao As Boolean
-    isRecepcao = (UCase(Trim(ModSeguranca.vPerfilAtivo)) = "RECEPCAO")
-    
-    If isRecepcao Then
-        CboTipo.Locked = True
-        TxtDescricao.Locked = True
-        TxtPreco.Locked = True
-        TxtPrecoCusto.Locked = True
-        TxtMargem.Locked = True
-        TxtEstoque.Locked = True
-        TxtEstoqueMin.Locked = True
-        
-        CboTipo.BackColor = 15790320
-        TxtDescricao.BackColor = 15790320
-        TxtPreco.BackColor = 15790320
-        TxtPrecoCusto.BackColor = 15790320
-        TxtMargem.BackColor = 15790320
-        TxtEstoque.BackColor = 15790320
-        TxtEstoqueMin.BackColor = 15790320
-        
-        BtSalvar.Enabled = False
-        BtExcluir.Enabled = False
-        BtNovo.Enabled = False
-        Me.Caption = "Consulta de Produtos, Serviços & Inventário (Modo Leitura - Recepção)"
-    Else
-        CboTipo.Locked = False
-        TxtDescricao.Locked = False
-        TxtPreco.Locked = False
-        TxtPrecoCusto.Locked = False
-        TxtMargem.Locked = False
-        
-        CboTipo.BackColor = &H80000005
-        TxtDescricao.BackColor = &H80000005
-        TxtPreco.BackColor = &H80000005
-        TxtPrecoCusto.BackColor = &H80000005
-        TxtMargem.BackColor = &H80000005
-        
-        If UCase(Trim(CboTipo.Text)) = "SERVIÇO" Or UCase(Trim(CboTipo.Text)) = "SERVICO" Then
-            TxtEstoque.Locked = True
-            TxtEstoqueMin.Locked = True
-            TxtEstoque.BackColor = 15790320
-            TxtEstoqueMin.BackColor = 15790320
-        Else
-            TxtEstoque.Locked = False
-            TxtEstoqueMin.Locked = False
-            TxtEstoque.BackColor = &H80000005
-            TxtEstoqueMin.BackColor = &H80000005
-        End If
-        
-        BtSalvar.Enabled = True
-        BtNovo.Enabled = True
-        Me.Caption = "Cadastro de Produtos, Serviços & Inventário"
-    End If
-End Sub
-
 Private Sub UserForm_Initialize()
     Call ConfigurarLayoutPadrao
     
@@ -141,20 +85,17 @@ Private Sub UserForm_Initialize()
     CboTipo.AddItem "Serviço"
     CboTipo.Text = "Produto"
     
+    If ModSeguranca.EhAdmin() Then
+        Me.Caption = "Cadastro de Produtos, Serviços & Inventário (Admin)"
+    Else
+        Me.Caption = "Produtos & Serviços (Recepção: Adicionar Novos Itens)"
+    End If
+    
     Call ModProdutosServicos.LimparCampos
     Call ModProdutosServicos.BuscarProdutosServicos
-    Call AplicarRestricoesPerfil
 End Sub
 
 Private Sub CboTipo_Change()
-    If UCase(Trim(ModSeguranca.vPerfilAtivo)) = "RECEPCAO" Then
-        TxtEstoque.Locked = True
-        TxtEstoqueMin.Locked = True
-        TxtEstoque.BackColor = 15790320
-        TxtEstoqueMin.BackColor = 15790320
-        Exit Sub
-    End If
-    
     If UCase(Trim(CboTipo.Text)) = "SERVIÇO" Or UCase(Trim(CboTipo.Text)) = "SERVICO" Then
         TxtEstoque.Text = "N/A"
         TxtEstoqueMin.Text = "N/A"
@@ -175,10 +116,9 @@ End Sub
 Private Sub CalcularPrecoFinalAutomatico()
     On Error Resume Next
     If bCalculandoPreco Then Exit Sub
-    If UCase(Trim(ModSeguranca.vPerfilAtivo)) = "RECEPCAO" Then Exit Sub
     Dim c As Double, m As Double, pf As Double
-    c = Val(Replace(Replace(TxtPrecoCusto.Text, "R$", ""), ",", "."))
-    m = Val(Replace(Replace(TxtMargem.Text, "%", ""), ",", "."))
+    c = val(Replace(Replace(TxtPrecoCusto.Text, "R$", ""), ",", "."))
+    m = val(Replace(Replace(TxtMargem.Text, "%", ""), ",", "."))
     If c > 0 Then
         bCalculandoPreco = True
         pf = Round(c * (1 + (m / 100)), 2)
@@ -191,10 +131,9 @@ End Sub
 Private Sub CalcularMargemReversaAutomatica()
     On Error Resume Next
     If bCalculandoPreco Then Exit Sub
-    If UCase(Trim(ModSeguranca.vPerfilAtivo)) = "RECEPCAO" Then Exit Sub
     Dim c As Double, pf As Double, m As Double
-    c = Val(Replace(Replace(TxtPrecoCusto.Text, "R$", ""), ",", "."))
-    pf = Val(Replace(Replace(TxtPreco.Text, "R$", ""), ",", "."))
+    c = val(Replace(Replace(TxtPrecoCusto.Text, "R$", ""), ",", "."))
+    pf = val(Replace(Replace(TxtPreco.Text, "R$", ""), ",", "."))
     If c > 0 And pf > 0 Then
         bCalculandoPreco = True
         m = Round(((pf / c) - 1) * 100, 1)
@@ -233,11 +172,11 @@ Private Sub BtSalvar_Click()
 End Sub
 
 Private Sub BtNovo_Click()
-    If UCase(Trim(ModSeguranca.vPerfilAtivo)) = "RECEPCAO" Then
-        MsgBox "Acesso Restrito: Recepcionistas não possuem permissão para alterar o inventário ou catálogo.", vbExclamation, "Acesso Negado"
-        Exit Sub
-    End If
+    ' Recepção e Admin podem limpar o formulário para cadastrar um novo produto/serviço
     Call ModProdutosServicos.LimparCampos
+    On Error Resume Next
+    TxtDescricao.SetFocus
+    On Error GoTo 0
 End Sub
 
 Private Sub BtExcluir_Click()
@@ -266,16 +205,16 @@ Private Sub LstDados_Click()
         TxtEstoqueMin.Text = cel.Offset(0, 7).Text
     End If
     
-    If UCase(Trim(ModSeguranca.vPerfilAtivo)) = "RECEPCAO" Then
-        BtSalvar.Caption = "SALVAR"
-        BtSalvar.Enabled = False
-        BtExcluir.Enabled = False
-    Else
+    If ModSeguranca.EhAdmin() Then
         BtSalvar.Caption = "ALTERAR"
         BtSalvar.Enabled = True
         BtExcluir.Enabled = True
+    Else
+        ' Para alterar ou excluir item já existente, pede PIN de Administrador ao clicar
+        BtSalvar.Caption = "ALTERAR (PIN)"
+        BtSalvar.Enabled = True
+        BtExcluir.Enabled = True
     End If
-    Call AplicarRestricoesPerfil
     On Error GoTo 0
 End Sub
 

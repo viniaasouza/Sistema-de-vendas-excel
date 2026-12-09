@@ -3,7 +3,11 @@ Option Explicit
 Option Compare Text
 
 ' =============================================================
-' MÓDULO DE GESTÃO DE CLIENTES COM BAIRRO E IDADE (FASE 8)
+' MÓDULO DE GESTÃO DE CLIENTES COMPLETO (CONTRATO VIVABEN)
+' Colunas CLIENTES:
+' A=ID, B=NOME, C=CPF_CNPJ, D=TELEFONE, E=EMAIL, F=ENDERECO,
+' G=BAIRRO, H=DATA_NASCIMENTO, I=IDADE,
+' J=RG, K=ORGAO_EMISSOR, L=CEP, M=PROFISSAO, N=ESTADO_CIVIL
 ' =============================================================
 Public vIDCliente As Variant
 
@@ -44,7 +48,7 @@ Public Sub SalvarClientes()
         Set wsC = PlanClientes()
         
         Dim idadeCalc As Long
-        idadeCalc = Val(Replace(.TxtIdade.Text, " anos", ""))
+        idadeCalc = val(Replace(.TxtIdade.Text, " anos", ""))
         If idadeCalc <= 0 And IsDate(.TxtDataNasc.Text) Then
             idadeCalc = CalcularIdade(.TxtDataNasc.Text)
         End If
@@ -65,7 +69,7 @@ Public Sub SalvarClientes()
             If lin = 2 Then
                 novoID = 1
             Else
-                novoID = wsC.Cells(lin - 1, "A").Value + 1
+                novoID = val(wsC.Cells(lin - 1, "A").Value) + 1
             End If
             
             wsC.Cells(lin, "A").Value = novoID
@@ -77,6 +81,11 @@ Public Sub SalvarClientes()
             wsC.Cells(lin, "G").Value = Trim(.TxtBairro.Text)
             wsC.Cells(lin, "H").Value = Trim(.TxtDataNasc.Text)
             wsC.Cells(lin, "I").Value = idadeCalc
+            wsC.Cells(lin, "J").Value = Trim(.TxtRG.Text)
+            wsC.Cells(lin, "K").Value = Trim(.TxtOrgaoEmissor.Text)
+            wsC.Cells(lin, "L").Value = Trim(.TxtCEP.Text)
+            wsC.Cells(lin, "M").Value = Trim(.TxtProfissao.Text)
+            wsC.Cells(lin, "N").Value = Trim(.CboEstadoCivil.Text)
             
             MsgBox "Cliente cadastrado com sucesso!", vbInformation, "Sistema de Vendas"
         Else
@@ -90,6 +99,11 @@ Public Sub SalvarClientes()
                 cel.Offset(0, 6).Value = Trim(.TxtBairro.Text)
                 cel.Offset(0, 7).Value = Trim(.TxtDataNasc.Text)
                 cel.Offset(0, 8).Value = idadeCalc
+                cel.Offset(0, 9).Value = Trim(.TxtRG.Text)
+                cel.Offset(0, 10).Value = Trim(.TxtOrgaoEmissor.Text)
+                cel.Offset(0, 11).Value = Trim(.TxtCEP.Text)
+                cel.Offset(0, 12).Value = Trim(.TxtProfissao.Text)
+                cel.Offset(0, 13).Value = Trim(.CboEstadoCivil.Text)
                 MsgBox "Cliente alterado com sucesso!", vbInformation, "Sistema de Vendas"
             Else
                 MsgBox "Código do cliente não localizado!", vbCritical, "Erro"
@@ -130,8 +144,13 @@ Public Sub LimparCampos()
     With FormClientes
         .TxtNome.Text = ""
         .TxtCPF.Text = ""
+        .TxtRG.Text = ""
+        .TxtOrgaoEmissor.Text = ""
+        .TxtCEP.Text = ""
         .TxtTelefone.Text = ""
         .TxtEmail.Text = ""
+        .CboEstadoCivil.Text = ""
+        .TxtProfissao.Text = ""
         .TxtEndereco.Text = ""
         .TxtBairro.Text = ""
         .TxtDataNasc.Text = ""

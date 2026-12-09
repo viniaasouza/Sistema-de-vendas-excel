@@ -9,6 +9,10 @@ Public Sub AbrirDRE()
     Call ModFinanceiro.IrParaDRE
 End Sub
 
+Public Sub AbrirNotasAEmitir()
+    Call ModFinanceiro.IrParaNotasAEmitir
+End Sub
+
 Public Sub AbrirFluxoCaixa()
     Call ModFinanceiro.IrParaFluxoCaixa
 End Sub
@@ -113,21 +117,21 @@ End Function
 
 Public Function ExecutarConsultaSQL(ByVal sqlQuery As String) As Object
     On Error GoTo TrataErro
-    Dim con As Object, rs As Object
+    Dim con As Object, rS As Object
     Set con = ConexaoExcel()
-    Set rs = CreateObject("ADODB.Recordset")
-    rs.Open sqlQuery, con, 3, 1
-    Set ExecutarConsultaSQL = rs
+    Set rS = CreateObject("ADODB.Recordset")
+    rS.Open sqlQuery, con, 3, 1
+    Set ExecutarConsultaSQL = rS
     Exit Function
 TrataErro:
     Set ExecutarConsultaSQL = Nothing
 End Function
 
-Public Function AcSQL(Valor As String) As String
+Public Function AcSQL(valor As String) As String
     Dim n As Long, t As String, v As Long
     t = ""
-    For n = 1 To VBA.Len(Valor)
-        v = VBA.Asc(VBA.Mid(Valor, n, 1))
+    For n = 1 To VBA.Len(valor)
+        v = VBA.Asc(VBA.mid(valor, n, 1))
         Select Case v
             Case 39: t = t & "''"
             Case 65: t = t & "[AÁÀÂÃÄ]"
@@ -227,12 +231,23 @@ Public Function ConverterParaDouble(ByVal v As Variant) As Double
         ConverterParaDouble = CDbl(s)
     Else
         s = Replace(s, ",", ".")
-        ConverterParaDouble = Val(s)
+        ConverterParaDouble = val(s)
     End If
     Exit Function
 
 TrataErro:
     ConverterParaDouble = 0#
 End Function
+
+
+
+Public Sub AbrirFichasCliente()
+    Call ModFichas.AbrirFichasCliente
+End Sub
+
+
+Public Sub AbrirEntradaNota()
+    Call ModEntradas.AbrirEntradaNota
+End Sub
 
 

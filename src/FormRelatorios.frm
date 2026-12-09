@@ -44,8 +44,12 @@ Private Sub CboFormaPagto_Change()
     Call ModRelatorios.FiltrarVendas
 End Sub
 
+Private Sub CboMesRef_Change()
+    Call ModRelatorios.AplicarMesReferenciaRelatorio
+End Sub
+
 Private Sub BtExportarPDF_Click()
-    If UCase(Trim(ModSeguranca.vPerfilAtivo)) = "RECEPCAO" Then
+    If Not ModSeguranca.EhAdmin() Then
         If Not ModSeguranca.VerificarAutorizacaoAdmin("Exportar Relatório Financeiro Completo para PDF") Then Exit Sub
     End If
     Call ModRelatorios.GerarRelatorioPDF
@@ -56,8 +60,25 @@ Private Sub BtCupomPDF_Click()
     Call ModRelatorios.GerarComprovanteVendaPDF
 End Sub
 
+Private Sub BtFichas_Click()
+    With Me.LstVendas
+        If .ListIndex < 0 Then
+            MsgBox "Selecione uma venda na lista para abrir as Fichas e TCLEs.", vbExclamation, "Fichas e TCLEs"
+            Exit Sub
+        End If
+        Dim idSel As Long
+        idSel = val(.List(.ListIndex, 0))
+        If idSel > 0 Then Call ModFichas.AbrirFichasParaVenda(idSel)
+    End With
+End Sub
+
+Private Sub BtContrato_Click()
+    ' Permitido para Recepção e Administrador
+    Call ModRelatorios.GerarContratoVendaPDF
+End Sub
+
 Private Sub BtAlternarStatus_Click()
-    If UCase(Trim(ModSeguranca.vPerfilAtivo)) = "RECEPCAO" Then
+    If Not ModSeguranca.EhAdmin() Then
         If Not ModSeguranca.VerificarAutorizacaoAdmin("Cancelar ou Reativar Venda") Then Exit Sub
     End If
     Call ModRelatorios.AlternarStatusVenda

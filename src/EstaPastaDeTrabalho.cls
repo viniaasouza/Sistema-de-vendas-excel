@@ -50,10 +50,10 @@ Private Sub Workbook_BeforeClose(Cancel As Boolean)
     On Error GoTo 0
 End Sub
 
-Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal Target As Range)
+Private Sub Workbook_SheetChange(ByVal Sh As Object, ByVal target As Range)
     On Error Resume Next
     If Sh.Name = "INVENTARIO" Or Sh.Name = "PRODUTOS_SERVICOS" Then
-        Call ModProdutosServicos.ProcessarEdicaoPlanilha(Sh, Target)
+        Call ModProdutosServicos.ProcessarEdicaoPlanilha(Sh, target)
     End If
     On Error GoTo 0
 End Sub

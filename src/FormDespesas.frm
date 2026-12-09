@@ -1,7 +1,7 @@
 VERSION 5.00
 Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} FormDespesas 
    Caption         =   "Painel Financeiro - Gestão de Despesas, DRE e Fluxo de Caixa"
-   ClientHeight    =   8946.001
+   ClientHeight    =   8940.001
    ClientLeft      =   91
    ClientTop       =   406
    ClientWidth     =   13496
